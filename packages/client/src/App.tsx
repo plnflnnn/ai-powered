@@ -1,16 +1,10 @@
-import { useState, useEffect } from 'react';
 import './App.css';
+import ChatBot from './components/chat/ChatBot';
 
 function App() {
-   const [message, setMessage] = useState<string>('');
-   useEffect(() => {
-      fetch('/api/hello')
-         .then((res) => res.json())
-         .then((data) => setMessage(data.message));
-   });
    return (
-      <div>
-         <h1 className="text-2xl font-bold text-center">{message}</h1>
+      <div className='p-3 h-screen'>
+         <ChatBot />
       </div>
    );
 }
