@@ -1,21 +1,16 @@
-import OpenAi from 'openai';
+import { llmClient } from '../llm/client';
 import { conversationRepository } from '../repositories/conversation.repository';
 import fs from 'fs';
 import path from 'path';
-import template from '../prompts/chat.txt';
+import template from '../llm/prompts/chat.txt';
 
 const parkInfo = fs.readFileSync(
-   path.join(__dirname, '..', 'prompts', 'WonderWorld.md'),
+   path.join(__dirname, '..', 'llm', 'prompts', 'WonderWorld.md'),
    'utf-8'
 );
 const instructions = template.replace('{{parkInfo}}', parkInfo);
 
-//Implementation detail
-const client = new OpenAi({
-   apiKey: process.env.OPENAI_API_KEY,
-});
-
-type ChatPesponse = {
+type ChatResponse = {
    id: string;
    message: string;
 };
@@ -26,20 +21,22 @@ export const chatService = {
    async sendMessage(
       prompt: string,
       conversationId: string
-   ): Promise<ChatPesponse> {
-      const response = await client.responses.create({
+   ): Promise<ChatResponse> {
+      const response = await llmClient.generateText({
          model: 'gpt-6-luna',
-         input: prompt,
+         prompt,
          instructions,
          reasoning: { effort: 'none' },
-         max_output_tokens: 500,
-         previous_response_id:
+         maxTokens: 500,
+         previousResponseId:
             conversationRepository.getConversation(conversationId),
       });
+
       conversationRepository.setConversation(conversationId, response.id);
+
       return {
          id: response.id,
-         message: response.output_text,
+         message: response.text,
       };
    },
 };
